@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.log
+exports/
+backups/
+卷證時序_備份_*.json
+卷證時序_*.csv

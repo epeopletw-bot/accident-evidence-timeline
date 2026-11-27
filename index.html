@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="description" content="在本機整理事故卷證的日期、案號、證據引用與頁碼；缺漏資料標示為未記載，不自行推測。" />
+    <title>卷證時序｜事故卷證時間軸整理器</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="卷證時序首頁">
+          <span class="brand-mark" aria-hidden="true">時</span>
+          <span class="brand-copy"><strong>卷證時序</strong><small>事故卷證時間軸整理器</small></span>
+        </a>
+        <div class="topbar-actions">
+          <button class="button button-quiet" id="import-json-button" type="button">匯入備份</button>
+          <input id="import-json-input" class="visually-hidden" type="file" accept="application/json,.json" />
+          <button class="button button-outline" id="export-json-button" type="button" disabled>匯出 JSON</button>
+          <button class="button button-outline" id="export-csv-button" type="button" disabled>匯出 CSV</button>
+          <button class="button button-primary" id="print-button" type="button" disabled>列印／存成 PDF</button>
+        </div>
+      </header>
+
+      <div class="privacy-strip" role="note">
+        <span class="privacy-icon" aria-hidden="true">●</span>
+        <span><strong>本機處理：</strong>資料只保存在這個瀏覽器，不會上傳。瀏覽器本機資料未加密；請勿在共用裝置存放敏感卷證，並自行保管匯出檔。</span>
+      </div>
+
+      <main class="workspace">
+        <aside class="case-sidebar" aria-label="案件清單">
+          <div class="sidebar-heading">
+            <div><p class="eyebrow">工作區</p><h1>案件</h1></div>
+            <button class="icon-button" id="new-case-button" type="button" aria-label="新增案件" title="新增案件">＋</button>
+          </div>
+          <div class="case-list" id="case-list"></div>
+          <div class="sidebar-footnote">案件資料僅存在目前瀏覽器。定期匯出備份。</div>
+        </aside>
+
+        <section class="main-panel" aria-live="polite">
+          <div id="main-content"></div>
+        </section>
+      </main>
+
+      <footer class="footer-note">
+        <span>整理工具，不代替法律判斷。</span>
+        <span>未填欄位會顯示為「未記載」；日期只依你輸入的內容呈現。</span>
+      </footer>
+    </div>
+
+    <dialog id="case-dialog" class="dialog-card">
+      <form id="case-form" method="dialog">
+        <div class="dialog-heading"><div><p class="eyebrow">案件資料</p><h2 id="case-dialog-title">新增案件</h2></div><button class="icon-button dialog-close" type="button" data-close="case-dialog" aria-label="關閉">×</button></div>
+        <label class="field-label" for="case-title-input">案件名稱 <span class="field-optional">選填</span></label>
+        <input class="text-input" id="case-title-input" name="title" maxlength="120" placeholder="例如：○○路交通事故" />
+        <label class="field-label" for="case-number-input">案號 <span class="field-optional">選填</span></label>
+        <input class="text-input" id="case-number-input" name="caseNumber" maxlength="120" placeholder="依卷證原文填寫" />
+        <p class="field-help">不確定或卷內未載明時可留空，系統會標示「未記載」。</p>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close="case-dialog">取消</button><button class="button button-primary" type="submit">儲存案件</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="event-dialog" class="dialog-card dialog-wide">
+      <form id="event-form" method="dialog">
+        <div class="dialog-heading"><div><p class="eyebrow">時間軸紀錄</p><h2 id="event-dialog-title">新增事件</h2></div><button class="icon-button dialog-close" type="button" data-close="event-dialog" aria-label="關閉">×</button></div>
+        <div class="form-grid">
+          <div class="field-span-two">
+            <label class="field-label" for="event-description">事件說明 <span class="field-optional">選填</span></label>
+            <textarea class="text-input" id="event-description" name="description" rows="3" maxlength="3000" placeholder="依卷證記載整理；不要補入未記載的事實"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="event-date-text">原始日期文字 <span class="field-optional">選填</span></label>
+            <input class="text-input" id="event-date-text" name="dateText" maxlength="120" placeholder="例如：民國 115 年 3 月，或照原文輸入" />
+          </div>
+          <div>
+            <label class="field-label" for="event-sort-date">排序用日期 <span class="field-optional">選填</span></label>
+            <input class="text-input" id="event-sort-date" name="sortDate" type="date" />
+            <p class="field-help">只填你能確認的西元年月日；不確定就留空，不會自動換算。</p>
+          </div>
+          <div>
+            <label class="field-label" for="event-evidence">證據引用 <span class="field-optional">選填</span></label>
+            <input class="text-input" id="event-evidence" name="evidenceReference" maxlength="240" placeholder="例如：警詢筆錄、照片編號" />
+          </div>
+          <div>
+            <label class="field-label" for="event-page">頁碼／位置 <span class="field-optional">選填</span></label>
+            <input class="text-input" id="event-page" name="pageReference" maxlength="120" placeholder="依卷證原文填寫，例如：卷一第 12 頁" />
+          </div>
+          <div class="field-span-two">
+            <label class="field-label" for="event-notes">備註 <span class="field-optional">選填</span></label>
+            <textarea class="text-input" id="event-notes" name="notes" rows="2" maxlength="2000" placeholder="可記錄待核對事項；避免把推測寫成事實"></textarea>
+          </div>
+        </div>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close="event-dialog">取消</button><button class="button button-primary" type="submit">儲存事件</button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "accident-evidence-timeline",
+  "version": "0.1.0",
+  "description": "Offline-first tool for organizing accident case evidence timelines without guessing missing facts.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "license": "MIT"
+}
